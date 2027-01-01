@@ -78,7 +78,7 @@ Settings → Annotation Marks: symbol size, optional underline for the marked sp
 `main.js` is plain CommonJS with no dependencies beyond the `obsidian` module the app supplies, so nothing needs bundling:
 
 ```
-npm run build   # validates src/main.js and emits main.js (byte identical)
+npm run build   # validates src/main.js, writes main.js only when it differs
 npm run check   # node --check main.js
 ```
 
