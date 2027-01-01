@@ -1,7 +1,7 @@
 {
   "id": "anno-marks",
   "name": "Annotation Marks",
-  "version": "2.1.7",
+  "version": "2.1.8",
   "minAppVersion": "1.7.0",
   "description": "Ten inline reading marks for close annotation: underline, double underline, wavy line, box, circle, triangle, question mark, exclamation, cross and check, plus case blocks and margin notes.",
   "author": "von",

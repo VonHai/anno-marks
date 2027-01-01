@@ -20,5 +20,10 @@ if (/\brequire\(["'](?:fs|path|child_process|os|crypto)["']\)/.test(code)) {
   throw new Error("Node built-ins found in src/main.js; Obsidian's review disallows them off desktop");
 }
 
-fs.writeFileSync(OUT, code);
-console.log(`built main.js (${Buffer.byteLength(code)} bytes) from src/main.js`);
+const current = fs.existsSync(OUT) ? fs.readFileSync(OUT, "utf8") : "";
+if (current === code) {
+  console.log(`main.js is already up to date (${Buffer.byteLength(code)} bytes)`);
+} else {
+  fs.writeFileSync(OUT, code);
+  console.log(`built main.js (${Buffer.byteLength(code)} bytes) from src/main.js`);
+}
