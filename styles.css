@@ -1,0 +1,270 @@
+/* ============================================================
+   批注标记 · 样式（随插件加载，不用再开 CSS 片段）
+   所有可调项都是 CSS 变量，由插件设置页写入 body：
+     --am-sym-scale        符号缩放（? △ ! × ✓ 的前置符号）
+     --am-circle-width     圆圈边框粗细
+     --am-box-width        方框边框粗细
+     --am-x-color          叉的颜色
+     --am-v-color          勾的颜色（不设即跟随正文）
+   源码写法：
+     <u>…</u>                       单横线
+     <span class="mk-d">…</span>    双横线
+     <span class="mk-w">…</span>    波浪线
+     <span class="mk-b">…</span>    方框
+     <span class="mk-c">…</span>    圆圈
+     <span class="mk-t">…</span>    三角
+     <span class="mk-q">…</span>    问号
+     <span class="mk-e">…</span>    感叹
+     <span class="mk-x">…</span>    叉
+     <span class="mk-v">…</span>    勾
+   ============================================================ */
+
+body {
+  --am-sym-scale: 1;
+  --am-circle-width: 3px;
+  --am-box-width: 3px;
+  --am-x-color: #c0392b;
+  --am-v-color: var(--text-normal, currentColor);
+  --am-line: var(--text-muted, currentColor);
+}
+
+/* ── 单横线：重要 ───────────────────────────── */
+u,
+.mk-u {
+  text-decoration: underline var(--am-line);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+
+/* ── 双横线：非常重要（全书核心）───────────── */
+.mk-d {
+  /* 两条 1px 细线：用 padding 把线整体推到字形下方，避开中文字面 */
+  background-image: linear-gradient(currentColor, currentColor),
+    linear-gradient(currentColor, currentColor);
+  background-repeat: no-repeat, no-repeat;
+  background-size: 100% 1px, 100% 1px;
+  background-position: 0 calc(100% - 4px), 0 calc(100% - 1px);
+  padding-bottom: 6px;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+/* ── 波浪线：待定，回头再想 ─────────────────── */
+.mk-w {
+  text-decoration: underline wavy #c08a2e;
+  text-decoration-thickness: 1.4px;
+  text-underline-offset: 4px;
+}
+
+/* ── 跨行不挤：带标记的行多分一点行高 ──────── */
+u,
+.mk-u,
+.mk-d,
+.mk-w,
+.mk-q,
+.mk-c,
+.mk-b,
+.mk-t,
+.mk-e,
+.mk-x,
+.mk-v {
+  line-height: 1.9;
+}
+
+/* ── 问号 / 三角 / 感叹 / 叉 / 勾：符号 + 覆盖下划线 ── */
+.mk-q,
+.mk-t,
+.mk-e,
+.mk-x,
+.mk-v {
+  text-decoration: underline var(--am-line);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+
+body.am-no-underline .mk-q,
+body.am-no-underline .mk-t,
+body.am-no-underline .mk-e,
+body.am-no-underline .mk-x,
+body.am-no-underline .mk-v {
+  text-decoration: none;
+}
+
+/* ── 问号：不同意 / 没看懂 / 有疑问 ─────────── */
+.mk-q::before {
+  content: "?";
+  display: inline-block;
+  color: #c08a2e;
+  font-weight: 900;
+  font-size: calc(1.45em * var(--am-sym-scale));
+  -webkit-text-stroke: 0.5px currentColor;
+  vertical-align: 0.2em;
+  margin-right: 0.08em;
+}
+
+/* ── 圆圈：框关键概念、人名、数字 ─────────────
+   椭圆是内切在盒子里画的，弧线会切进左右两端的字。
+   横内边距给 1em 让字落在弧线里面；纵向上抬到 0.22em，圈就不扁，两字词也接近正圆，
+   像笔绕着词画一圈，而不是套了个椭圆的框。 */
+.mk-c {
+  border: var(--am-circle-width) solid var(--text-normal, currentColor);
+  border-radius: 50%;
+  padding: 0.22em 1em;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+/* ── 方框：框词条、术语、书名 ───────────────── */
+.mk-b {
+  border: var(--am-box-width) solid var(--text-normal, currentColor);
+  padding: 0.06em 0.34em;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+/* ── 三角：重中之重 ─────────────────────────── */
+.mk-t::before {
+  content: "△";
+  display: inline-block;
+  color: #c0392b;
+  font-size: calc(1.4em * var(--am-sym-scale));
+  font-weight: 700;
+  -webkit-text-stroke: 0.6px currentColor;
+  vertical-align: 0.02em;
+  margin-right: 0.12em;
+}
+
+/* ── 感叹号：第一次见的惊喜 ─────────────────── */
+.mk-e::before {
+  content: "!";
+  display: inline-block;
+  color: #c0392b;
+  font-weight: 900;
+  font-size: calc(1.3em * var(--am-sym-scale));
+  -webkit-text-stroke: 0.5px currentColor;
+  vertical-align: 0.06em;
+  margin-right: 0.1em;
+}
+
+/* ── 叉 / 勾：SVG 笔画当字形，模仿铅笔手写 ──────
+   字体里的 ×、✓ 放大后笔画僵硬、重心偏，改用 SVG 蒙版：
+   一笔略粗一笔略细、两端收圆。颜色由 background-color 控制，
+   蒙版只取形状不上色。 */
+.mk-x::before,
+.mk-v::before {
+  content: "";
+  display: inline-block;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  vertical-align: -0.12em;
+  margin-right: 0.24em;
+}
+
+.mk-x::before {
+  width: calc(1.2em * var(--am-sym-scale));
+  height: calc(1.2em * var(--am-sym-scale));
+  background-color: var(--am-x-color);
+  -webkit-mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><g transform='rotate(-4 12 12)' fill='%23000'><path d='M3.27,5.65L19.03,20.08L20.37,18.72L5.73,3.15Z'/><circle cx='4.50' cy='4.40' r='1.75'/><circle cx='19.70' cy='19.40' r='0.95'/><path d='M18.55,4.17L4.33,18.18L5.27,19.22L20.45,6.23Z'/><circle cx='19.50' cy='5.20' r='1.40'/><circle cx='4.80' cy='18.70' r='0.70'/></g></svg>");
+  mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><g transform='rotate(-4 12 12)' fill='%23000'><path d='M3.27,5.65L19.03,20.08L20.37,18.72L5.73,3.15Z'/><circle cx='4.50' cy='4.40' r='1.75'/><circle cx='19.70' cy='19.40' r='0.95'/><path d='M18.55,4.17L4.33,18.18L5.27,19.22L20.45,6.23Z'/><circle cx='19.50' cy='5.20' r='1.40'/><circle cx='4.80' cy='18.70' r='0.70'/></g></svg>");
+}
+
+.mk-v::before {
+  width: calc(1.15em * var(--am-sym-scale));
+  height: calc(1.05em * var(--am-sym-scale));
+  background-color: var(--am-v-color);
+  -webkit-mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill='none' stroke='%23000' stroke-width='4.0' stroke-linecap='round' stroke-linejoin='round' d='M3.4,13.6L9.4,18.6L21.4,4.8'/></svg>");
+  mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill='none' stroke='%23000' stroke-width='4.0' stroke-linecap='round' stroke-linejoin='round' d='M3.4,13.6L9.4,18.6L21.4,4.8'/></svg>");
+}
+
+/* ── 块级批注：跨段 / 整块表达同一态度 ─────────── */
+.mk-blk-core,
+.mk-blk-imp,
+.mk-blk-doubt {
+  padding-left: 0.9em;
+  margin: 0.5em 0;
+}
+.mk-blk-core {
+  border-left: 3px double var(--text-normal, currentColor);
+}
+.mk-blk-imp {
+  border-left: 3px solid #d9a400;
+}
+.mk-blk-doubt {
+  border-left: 3px dashed #c08a2e;
+}
+.mk-blk-core p:first-child,
+.mk-blk-core p:last-child,
+.mk-blk-imp p:first-child,
+.mk-blk-imp p:last-child,
+.mk-blk-doubt p:first-child,
+.mk-blk-doubt p:last-child {
+  margin-top: 0.3em;
+  margin-bottom: 0.3em;
+}
+
+/* ── 叠加层：插件把 **加粗** / ==🔴红== 转成的 HTML ──
+   线型包裹层内部不能再放 Markdown 标记（实时预览会显示原始符号），
+   所以加粗、红底各给一个等价 HTML 类，保证任意嵌套都渲染。 */
+.mk-hl-red {
+  background-color: rgba(255, 26, 26, 0.3);
+  border-radius: 2px;
+  padding: 0 0.08em;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+/* ── 六色高亮：红色提纯 ─────────────────────────
+   原生红是 #e93147（偏玫红），混透明后发粉不发红。
+   只改红色槽的变量，不动全局 --color-red。 */
+body {
+  --highlight-background-red: rgba(255, 26, 26, 0.34);
+}
+
+/* ── 黄高亮压到最浅（可关）─────────────────────
+   ==文字== 由 Colorful Highlights 渲染成渐变填充，
+   只改 background-color 会被渐变盖住，所以用 background 简写整段压掉。 */
+body:not(.am-no-soft-yellow) .markdown-rendered mark.ch-reading-highlight-yellow,
+body:not(.am-no-soft-yellow) .markdown-rendered mark[data-highlight="yellow"],
+body:not(.am-no-soft-yellow) .cm-s-obsidian .cm-highlight.ch-editor-highlight-yellow,
+body:not(.am-no-soft-yellow) .cm-s-obsidian .cm-highlight-yellow,
+body:not(.am-no-soft-yellow) .markdown-rendered mark:not([data-highlight]):not([class*="ch-reading-highlight-"]),
+body:not(.am-no-soft-yellow) .cm-s-obsidian .cm-highlight:not([data-highlight]):not([class*="ch-editor-highlight-"]):not([class*="cm-highlight-"]) {
+  background: rgba(255, 215, 0, 0.30) !important;
+}
+
+/* ── 案例块：安静版 example callout（可关）──────
+   大段故事/案例统一用这一种：可折叠、原生、跨段无痕。
+   调安静：去掉色底和大圆角，只留一条灰竖线 + 灰色小标题。 */
+body:not(.am-no-soft-case) .callout[data-callout="example"] {
+  --callout-color: 130, 130, 130;
+  background-color: transparent;
+  border: none;
+  border-left: 3px solid var(--background-modifier-border, rgba(128,128,128,0.35));
+  border-radius: 0;
+  padding: 0.2em 0 0.2em 0.9em;
+  margin: 0.9em 0;
+}
+body:not(.am-no-soft-case) .callout[data-callout="example"] > .callout-title {
+  padding: 0 0 0.15em 0;
+  font-size: 0.88em;
+  color: var(--text-muted, currentColor);
+}
+
+/* ── 批语输入框 ─────────────────────────────── */
+.am-comment-input {
+  width: 100%;
+  min-height: 6em;
+  resize: vertical;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.am-comment-bar {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 10px;
+}

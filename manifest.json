@@ -1,0 +1,9 @@
+{
+  "id": "anno-marks",
+  "name": "批注标记（毛泽东批注法）",
+  "version": "2.1.0",
+  "minAppVersion": "1.4.0",
+  "description": "十一个行内批注符号 + 块级批注 + 批语，样式与默认键位随插件加载，装上即用；符号大小、圈方粗细、叉勾颜色可在设置里调。",
+  "author": "von",
+  "isDesktopOnly": false
+}
