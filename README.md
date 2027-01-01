@@ -1,105 +1,119 @@
 # Annotation Marks（批注标记）
 
-把读书批注落到 Markdown 上的 Obsidian 插件：十个行内符号 + 块级案例块 + 批语，样式随插件加载，装上就能用。
+Reading marks for Obsidian: ten inline symbols, block-level case blocks, and margin notes. The styles ship with the plugin, so there is no CSS snippet to enable.
 
-![效果](docs/standalone.png)
+![Effect](docs/standalone.png)
 
-## 安装
+Above is rendered with only this plugin: a box around a book title, an oval around a date, a double underline under the core sentence, a wavy line for "not sure", a cross for disagreement, a check for agreement, a triangle for emphasis. No theme, no CSS snippet, no other plugin.
 
-1. 把整个 `anno-marks` 文件夹放进库的 `.obsidian/plugins/`
+## What it does
+
+- Ten inline marks: underline, double underline, wavy line, box, circle, triangle, question mark, exclamation, cross, check
+- Block-level case block (collapsible callout) for long stories and examples
+- Margin note: `==quote==%%note%%`, uses FleurAnnotation when installed, falls back to a built-in prompt
+- Marks stack with bold and red highlight, converted to HTML so Live Preview never shows stray `**` or `==`
+- Three line styles are mutually exclusive; multi-paragraph selections are wrapped paragraph by paragraph
+- Commands to insert the symbol legend, count marks in a note, and strip all marks at once
+
+## Installation
+
+1. Put the `anno-marks` folder into `.obsidian/plugins/` of your vault
+2. Restart Obsidian, then enable **Annotation Marks** in Settings → Community plugins
+3. Done. No CSS snippet is needed
+
+How to tell it loaded correctly, without reading code:
+
+- Command palette search for "mark · circle" finds a command, and running it on a selection draws the circle
+- Settings → Annotation Marks shows the sliders
+- Symbols survive a theme switch and disabling other plugins, because the styles travel with the plugin
+
+## Hotkeys: only two are built in
+
+- `Cmd/Ctrl+9` wrap or unwrap a case block
+- `Cmd/Ctrl+0` add a margin note
+
+The ten symbols deliberately ship **without** default hotkeys. The official plugin guidelines advise against setting them: hotkeys are global, so a plugin-provided default collides with core navigation and with other plugins, and cross-platform keys are hard to pick.
+
+To bind them: Settings → Hotkeys → search "mark ·" → click the pencil → press your combination.
+
+## Symbols and meanings
+
+- `—` this sentence matters
+- `══` the core of the book
+- `～～` interesting but uncertain
+- `□` book titles, terms
+- `○` key concepts, names, numbers
+- `△` top priority
+- `?` disagree, or don't understand
+- `!` first time I've seen this
+- `×` explicit negation
+- `✓` explicit affirmation
+- `▤` long story or case (block level)
+- `●` red text: highlight layer
+
+The command "Insert · symbol legend" writes this list into the current note as two columns, without key bindings, because everyone binds different keys.
+
+## Usage
+
+1. Select text, run the mark's command; run the same command again to remove that layer
+2. The three line styles (single, double, wavy) are mutually exclusive
+3. A multi-paragraph selection is split on blank lines and wrapped per paragraph
+4. Inside a mark layer, bold and red highlight are converted to `<strong>` and `.mk-hl-red`
+5. Margin notes are `==quote==%%note%%`
+6. With no selection, these commands are greyed out in the command palette instead of silently failing
+
+## Settings
+
+Settings → Annotation Marks: symbol size, optional underline for the marked span, border thickness for circle and box (3px each by default, same colour), cross colour, whether the check follows the text colour, quiet case-block style, softer yellow highlight.
+
+## Compliance and dependencies
+
+- No network requests, no telemetry, no ads, no auto-update
+- No default hotkeys for the marks, no top-level heading in the settings tab, check callbacks on every command — all per the official plugin guidelines
+- Only Obsidian's own API is used; FleurAnnotation is optional and degrades gracefully
+- Styles are driven by CSS variables with fallbacks, so they render even without a theme
+
+## Implementation notes
+
+- The symbol table is the single source of truth (`DEFS` / `LEGEND`); commands, legend and counting are derived from it
+- Settings only write CSS variables, so themes never fight the plugin
+- Cross and check are inline SVG masks, not font glyphs: one stroke heavier than the other, rounded ends
+- Double underline avoids `text-decoration: double` (it degrades to a single line below 3px) and uses two 1px background lines with padding
+- Circle is an ellipse: `border-radius: 50%` with `padding: 0.22em 1em`, so the stroke never cuts into the glyphs
+- Cleanup is registered with `this.register()`, so it is released on unload
+
+## Version
+
+- 2.1.4: manifest description rewritten in English, per the directory language requirement
+- 2.1.3: display name changed to `Annotation Marks` (the directory only accepts Basic Latin names); the id stays `anno-marks`
+- 2.1.2: dropped the person's name from the display name
+- 2.1.1: aligned with the official guidelines — no default hotkeys, check callbacks, no top-level heading, cleanup via `register`, legend without hardcoded keys
+- 2.1.0: commands shipped default hotkeys
+- 2.0.0: built-in styles, cross and check added, cleanup/legend/count commands, settings tab, built-in note prompt
+- 1.0.0: commands only, styles depended on a `批注.css` snippet
+
+---
+
+## 中文说明
+
+读书批注落到 Markdown 上的插件：十个行内符号 + 块级案例块 + 批语，样式随插件加载，不需要再开 CSS 片段。
+
+### 安装
+
+1. 把 `anno-marks` 文件夹放进库的 `.obsidian/plugins/`
 2. 重启 Obsidian，设置 → 第三方插件 → 打开「Annotation Marks」
-3. 完成。不需要另开 CSS 片段
+3. 完成
 
-装完就能用的判断标准（不用翻代码）：
+自检：命令面板搜「标记 · 圆圈」能搜到；设置里有滑杆；换主题后样式仍在。
 
-- 命令面板搜「标记 · 圆圈」能搜到，选中文字执行就出现圆圈
-- 设置 → 批注标记 里能看到滑杆
-- 换主题、关掉其他插件，符号样式仍在（样式在 `styles.css` 里，跟着插件走）
+### 键位
 
-## 键位：只有两条自带
+只有 `⌘9` 案例块、`⌘0` 批语两条自带。十个符号不预设热键——官方指南不建议，热键是全库共享的，撞上原生或别的插件很难排查。要绑就到 设置 → 快捷键 搜「标记 ·」，一个个按。
 
-- ⌘9 案例块包裹 / 还原
-- ⌘0 加批语
+### 用法
 
-十个符号**不设默认热键**。官方插件指南不建议给命令设默认键位——那样会和 Obsidian 原生的标签页跳转、缩放，以及别的插件互相覆盖，且很难找到全平台都空的组合。
+选中文字执行命令，再执行一次取消该层；三种线型互斥；跨段选区按空行切段逐段包裹；符号层里再用加粗、红色高亮会自动转 HTML，实时预览不露符号；批语写成 `==原文==%%批语%%`，装了 FleurAnnotation 就借它的批注框，没装则弹内置输入框。
 
-绑定方法：设置 → 快捷键 → 搜「标记 ·」→ 点右侧铅笔 → 按下你要的组合键。
+### 设置
 
-推荐的十一个键（数字键与加减号需先清空原生绑定，即「跳转到第 N 个标签页」与缩放）：
-
-- —— 单横线 · ⌘1
-- ══ 双横线 · ⌘2
-- ～～ 波浪线 · ⌘3
-- □ 方框 · ⌘4
-- ○ 圆圈 · ⌘5
-- △ 三角 · ⌘6
-- ? 问号 · ⌘7
-- ! 感叹 · ⌘8
-- × 叉 · ⌘-
-- ✓ 勾 · ⌘=
-- ▤ 案例块 · ⌘9（已自带）
-
-## 符号与用途
-
-- —— 这句话重要
-- ══ 全书核心
-- ～～ 有点意思但不确定
-- □ 书名、术语
-- ○ 关键概念、人名、数字
-- △ 重中之重
-- ? 不同意、没看懂
-- ! 第一次见的说法
-- × 明确否定
-- ✓ 明确肯定
-- ▤ 大段故事、案例（块级）
-- ● 红色字｜重点（叠加层）
-
-命令面板里「插入 · 符号图例」会把这张清单（两列，不带键位）写进当前笔记。图例不印键位，因为各人绑的键不一样。
-
-## 用法
-
-1. 选中文字 → 执行对应符号命令，再执行一次同命令 = 取消该层
-2. 三种线型（—— ══ ～～）互斥，换一个会替换掉旧的
-3. 跨段选区按空行切段，逐段各包一份，空行不受污染
-4. 符号层里再用加粗 / 红色高亮，自动转成 HTML（`<strong>`、`.mk-hl-red`），避免实时预览把 `**`、`==` 露出来
-5. 批语写成 `==原文==%%批语%%`：装了 FleurAnnotation 就借它的批注框，没装就弹插件自带的输入框
-6. 没选中文字时，这些命令在命令面板里是灰的，不会点了没反应
-
-## 设置
-
-设置 → 批注标记：
-
-- 符号大小（0.8–1.5 倍，只影响 ? △ ! × ✓ 这些前置符号）
-- 符号带覆盖下划线（标出这条批注盖到哪儿）
-- 圆圈 / 方框边框粗细（默认都 3px，同粗同色）
-- 叉的颜色、勾是否跟随正文色（可单独指定）
-- 案例块安静样式、黄高亮压浅（可关）
-
-## 合规与依赖
-
-- 无网络请求、无遥测、无广告、不自动更新
-- 不设符号默认热键、设置页不加顶层标题、命令用 check 回调，均按官方插件指南
-- 只依赖 Obsidian 自带 API；FleurAnnotation 是可选件，缺失时自动降级到内建批语框
-- 样式全部走 CSS 变量，并给主题变量留了兜底值，脱离主题也能渲染
-
-## 实现说明
-
-- 符号表是唯一真相（`DEFS` / `LEGEND`）：命令、图例、统计都从它派生，加一个符号只加一行
-- 设置页只写 CSS 变量，不重写 CSS，所以换主题不打架
-- 叉与勾不用字体字形，用内联 SVG 蒙版（一笔粗一笔细、两端收圆），颜色由 `background-color` 控制，放大不糊
-- 双横线不用 `text-decoration: double`（低于 3px 会退化成单线），改用两条 1px 背景线 + padding 下推
-- 圈用椭圆 `border-radius: 50%` + `padding: 0.22em 1em`，弧线不切字
-- 清理逻辑用 `this.register()` 注册，随插件卸载自动回收
-
-## 版本
-
-- 2.1.4：`description` 改为英文（目录要求描述仅英文），内容不变
-
-- 2.1.3：显示名改为英文 `Annotation Marks`（插件目录只接受 Basic Latin 名称），中文名保留在括号里与笔记内；id 不变
-
-- 2.1.2：插件显示名去掉人名（改为「批注标记」），id 不变、命令与键位不受影响
-
-- 2.1.1：按官方指南整改——符号不设默认热键、命令改 check 回调（无选区置灰）、去掉设置页顶层标题、清理走 register、图例不再写死键位、描述改口径并补英文句号、补 `versions.json`
-- 2.1.0：命令自带默认键位
-- 2.0.0：内置样式、新增 × ✓、清理/图例/统计命令、设置面板、批语内建回退
-- 1.0.0：只有命令，样式依赖 `批注.css` 片段
+符号大小、符号带覆盖下划线、圆圈与方框边框粗细（默认都 3px，同粗同色）、叉的颜色、勾是否跟随正文色、案例块安静样式、黄高亮压浅。
