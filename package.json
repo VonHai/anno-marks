@@ -1,0 +1,11 @@
+{
+  "name": "anno-marks",
+  "version": "2.1.6",
+  "description": "Ten inline reading marks for close annotation, for Obsidian.",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "build": "node build.js",
+    "check": "node --check main.js"
+  }
+}

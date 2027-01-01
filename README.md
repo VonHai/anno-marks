@@ -73,6 +73,17 @@ Settings → Annotation Marks: symbol size, optional underline for the marked sp
 - Only Obsidian's own API is used; FleurAnnotation is optional and degrades gracefully
 - Styles are driven by CSS variables with fallbacks, so they render even without a theme
 
+## Build
+
+`main.js` is plain CommonJS with no dependencies beyond the `obsidian` module the app supplies, so nothing needs bundling:
+
+```
+npm run build   # validates src/main.js and emits main.js (byte identical)
+npm run check   # node --check main.js
+```
+
+The build refuses to run if the source imports Node built-ins (`fs`, `path`, `child_process`, …), which would force `isDesktopOnly`.
+
 ## Implementation notes
 
 - The symbol table is the single source of truth (`DEFS` / `LEGEND`); commands, legend and counting are derived from it
@@ -83,6 +94,8 @@ Settings → Annotation Marks: symbol size, optional underline for the marked sp
 - Cleanup is registered with `this.register()`, so it is released on unload
 
 ## Version
+
+- 2.1.6: added `package.json` and a build step so `main.js` can be reproduced from `src/main.js`; no behaviour change
 
 - 2.1.4: manifest description rewritten in English, per the directory language requirement
 - 2.1.3: display name changed to `Annotation Marks` (the directory only accepts Basic Latin names); the id stays `anno-marks`
