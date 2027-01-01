@@ -95,6 +95,7 @@ The build refuses to run if the source imports Node built-ins (`fs`, `path`, `ch
 
 ## Version
 
+- 2.1.9: bilingual description (批注法 keywords) and author name for directory search; no code change
 - 2.1.8: the build step is a no-op when `main.js` already matches the source, so it also runs in a read-only checkout; no behaviour change
 - 2.1.7: added `package-lock.json` so the build can be reproduced from a locked dependency set; no behaviour change
 - 2.1.6: added `package.json` and a build step so `main.js` can be reproduced from `src/main.js`; no behaviour change
