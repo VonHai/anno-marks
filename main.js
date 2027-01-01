@@ -1,5 +1,5 @@
 /*
- * 批注标记（毛泽东批注法） v2.0
+ * 批注标记 v2.1.1
  * ---------------------------------------------------------------
  * 一套把「读书批注」落到 Markdown 上的工具：11 个行内符号 + 块级批注 + 批语。
  *
@@ -25,48 +25,39 @@ const {
 /* ── 1. 符号表 ──────────────────────────────────────────── */
 
 const DEFS = [
-  { id: "u", glyph: "——", name: "单横线·重要", meaning: "这句话重要", key: "⌘1", prefix: "<u>", suffix: "</u>" },
-  { id: "d", glyph: "══", name: "双横线·全书核心", meaning: "全书核心", key: "⌘2", prefix: '<span class="mk-d">', suffix: "</span>" },
-  { id: "w", glyph: "～～", name: "波浪线·待定", meaning: "有点意思但不确定", key: "⌘3", prefix: '<span class="mk-w">', suffix: "</span>" },
-  { id: "b", glyph: "□", name: "方框·词条", meaning: "书名、术语", key: "⌘4", prefix: '<span class="mk-b">', suffix: "</span>" },
-  { id: "c", glyph: "○", name: "圆圈·概念", meaning: "关键概念、人名、数字", key: "⌘5", prefix: '<span class="mk-c">', suffix: "</span>" },
-  { id: "t", glyph: "△", name: "三角·重中之重", meaning: "重中之重", key: "⌘6", prefix: '<span class="mk-t">', suffix: "</span>" },
-  { id: "q", glyph: "?", name: "问号·存疑", meaning: "不同意、没看懂", key: "⌘7", prefix: '<span class="mk-q">', suffix: "</span>" },
-  { id: "e", glyph: "!", name: "感叹·惊喜", meaning: "第一次见的说法", key: "⌘8", prefix: '<span class="mk-e">', suffix: "</span>" },
-  { id: "x", glyph: "×", name: "叉·否定", meaning: "明确否定", key: "⌘-", prefix: '<span class="mk-x">', suffix: "</span>" },
-  { id: "v", glyph: "✓", name: "勾·肯定", meaning: "明确肯定", key: "⌘=", prefix: '<span class="mk-v">', suffix: "</span>" },
+  { id: "u", glyph: "——", name: "单横线·重要", meaning: "这句话重要", prefix: "<u>", suffix: "</u>" },
+  { id: "d", glyph: "══", name: "双横线·全书核心", meaning: "全书核心", prefix: '<span class="mk-d">', suffix: "</span>" },
+  { id: "w", glyph: "～～", name: "波浪线·待定", meaning: "有点意思但不确定", prefix: '<span class="mk-w">', suffix: "</span>" },
+  { id: "b", glyph: "□", name: "方框·词条", meaning: "书名、术语", prefix: '<span class="mk-b">', suffix: "</span>" },
+  { id: "c", glyph: "○", name: "圆圈·概念", meaning: "关键概念、人名、数字", prefix: '<span class="mk-c">', suffix: "</span>" },
+  { id: "t", glyph: "△", name: "三角·重中之重", meaning: "重中之重", prefix: '<span class="mk-t">', suffix: "</span>" },
+  { id: "q", glyph: "?", name: "问号·存疑", meaning: "不同意、没看懂", prefix: '<span class="mk-q">', suffix: "</span>" },
+  { id: "e", glyph: "!", name: "感叹·惊喜", meaning: "第一次见的说法", prefix: '<span class="mk-e">', suffix: "</span>" },
+  { id: "x", glyph: "×", name: "叉·否定", meaning: "明确否定", prefix: '<span class="mk-x">', suffix: "</span>" },
+  { id: "v", glyph: "✓", name: "勾·肯定", meaning: "明确肯定", prefix: '<span class="mk-v">', suffix: "</span>" },
 ];
 
-/* 图例：插入到笔记里的一行行纯文本（不用表格） */
+/* 图例：插入到笔记里的一行行纯文本（不用表格）。不写键位——
+   默认热键只在少数几条命令上，其余由用户自己绑，写死会变成假话。 */
 const LEGEND = [
-  ["——", "这句话重要", "⌘1"],
-  ["══", "全书核心", "⌘2"],
-  ["～～", "有点意思但不确定", "⌘3"],
-  ["□", "书名、术语", "⌘4"],
-  ["○", "关键概念、人名、数字", "⌘5"],
-  ["△", "重中之重", "⌘6"],
-  ["?", "不同意、没看懂", "⌘7"],
-  ["!", "第一次见的说法", "⌘8"],
-  ["▤", "大段故事、案例", "⌘9"],
-  ["×", "明确否定", "⌘-"],
-  ["✓", "明确肯定", "⌘="],
-  ["●", "红色字｜重点", "⌘R"],
+  ["——", "这句话重要"],
+  ["══", "全书核心"],
+  ["～～", "有点意思但不确定"],
+  ["□", "书名、术语"],
+  ["○", "关键概念、人名、数字"],
+  ["△", "重中之重"],
+  ["?", "不同意、没看懂"],
+  ["!", "第一次见的说法"],
+  ["▤", "大段故事、案例"],
+  ["×", "明确否定"],
+  ["✓", "明确肯定"],
+  ["●", "红色字｜重点"],
 ];
 
-/* 默认键位：随插件一起注册，装上就能用，不必自己去设置页绑
- * 数字键原本是「跳转到第 N 个标签页」，加减号原本是缩放，装完若提示冲突，
- * 在 设置 → 快捷键 里把原生那条删掉即可（插件这边已经占住）。 */
+/* 默认键位：只给两条不撞 Obsidian 原生功能的命令。
+ * 官方插件指南建议不要给命令设默认热键（会与用户已有键位、其他插件冲突），
+ * 所以十个符号一律不设，由用户在 设置 → 快捷键 里自己绑。 */
 const HOTKEYS = {
-  u: ["Mod", "1"],
-  d: ["Mod", "2"],
-  w: ["Mod", "3"],
-  b: ["Mod", "4"],
-  c: ["Mod", "5"],
-  t: ["Mod", "6"],
-  q: ["Mod", "7"],
-  e: ["Mod", "8"],
-  x: ["Mod", "-"],
-  v: ["Mod", "="],
   "block-case": ["Mod", "9"],
   "fleur-comment": ["Mod", "0"],
 };
@@ -341,20 +332,24 @@ module.exports = class AnnoMarks extends Plugin {
   async onload() {
     await this.loadSettings();
     this.applySettings();
+    this.registerCleanup();
     this.registerCommands();
     this.addSettingTab(new AnnoMarksSettingTab(this.app, this));
   }
 
-  onunload() {
-    const b = document.body;
-    [
-      "--am-sym-scale",
-      "--am-circle-width",
-      "--am-box-width",
-      "--am-x-color",
-      "--am-v-color",
-    ].forEach((k) => b.style.removeProperty(k));
-    b.classList.remove("am-no-underline", "am-no-soft-case", "am-no-soft-yellow");
+  /* 设置写进 body 的变量与开关类，卸载时由 Obsidian 统一调用清理 */
+  registerCleanup() {
+    this.register(() => {
+      const b = document.body;
+      [
+        "--am-sym-scale",
+        "--am-circle-width",
+        "--am-box-width",
+        "--am-x-color",
+        "--am-v-color",
+      ].forEach((k) => b.style.removeProperty(k));
+      b.classList.remove("am-no-underline", "am-no-soft-case", "am-no-soft-yellow");
+    });
   }
 
   async loadSettings() {
@@ -387,12 +382,10 @@ module.exports = class AnnoMarks extends Plugin {
       id: "fleur-comment",
       name: "批注 · 加批语",
       hotkeys: hotkeyOf("fleur-comment"),
-      editorCallback: (editor) => {
+      editorCheckCallback: (checking, editor) => {
         const sel = editor.getSelection() || "";
-        if (!sel.trim()) {
-          new Notice("先选中要批注的文字");
-          return;
-        }
+        if (!sel.trim()) return false;
+        if (checking) return true;
         const fleur = this.app.plugins?.plugins?.["fleur-annotation"];
         const patcher = fleur && fleur.patcher;
         if (patcher && typeof patcher.appendMenuItems === "function") {
@@ -413,6 +406,7 @@ module.exports = class AnnoMarks extends Plugin {
           }
         }
         this.openCommentModal(editor, sel);
+        return true;
       },
     });
 
@@ -420,36 +414,44 @@ module.exports = class AnnoMarks extends Plugin {
       id: "block-case",
       name: "块级 · 案例块包裹 / 还原",
       hotkeys: hotkeyOf("block-case"),
-      editorCallback: (editor) => {
+      editorCheckCallback: (checking, editor) => {
         const sel = editor.getSelection() || "";
-        if (!sel.trim()) return;
+        if (!sel.trim()) return false;
+        if (checking) return true;
         replaceKeepSelection(editor, toggleCallout(sel));
+        return true;
       },
     });
 
     this.addCommand({
       id: "bold-stack",
       name: "叠加 · 加粗（批注层内走 HTML）",
-      editorCallback: (editor) => {
+      editorCheckCallback: (checking, editor) => {
         const sel = editor.getSelection() || "";
-        if (!sel.trim() || !selectionInAnnotation(editor, sel)) {
+        if (!sel.trim()) return false;
+        if (checking) return true;
+        if (!selectionInAnnotation(editor, sel)) {
           this.app.commands.executeCommandById("editor:toggle-bold");
-          return;
+          return true;
         }
         replaceKeepSelection(editor, toggleInlineLayer(sel, "strong"));
+        return true;
       },
     });
 
     this.addCommand({
       id: "red-stack",
       name: "叠加 · 红色高亮（批注层内走 HTML）",
-      editorCallback: (editor) => {
+      editorCheckCallback: (checking, editor) => {
         const sel = editor.getSelection() || "";
-        if (!sel.trim() || !selectionInAnnotation(editor, sel)) {
+        if (!sel.trim()) return false;
+        if (checking) return true;
+        if (!selectionInAnnotation(editor, sel)) {
           this.app.commands.executeCommandById("editor:toggle-highlight-red");
-          return;
+          return true;
         }
         replaceKeepSelection(editor, toggleInlineLayer(sel, "hl-red"));
+        return true;
       },
     });
 
@@ -457,11 +459,12 @@ module.exports = class AnnoMarks extends Plugin {
       this.addCommand({
         id: "mark-" + d.id,
         name: "标记 · " + d.name,
-        hotkeys: hotkeyOf(d.id),
-        editorCallback: (editor) => {
+        editorCheckCallback: (checking, editor) => {
           const sel = editor.getSelection() || "";
-          if (!sel.trim()) return;
+          if (!sel.trim()) return false;
+          if (checking) return true;
           replaceKeepSelection(editor, transform(sel, d));
+          return true;
         },
       });
     }
@@ -469,10 +472,12 @@ module.exports = class AnnoMarks extends Plugin {
     this.addCommand({
       id: "strip-marks",
       name: "清理 · 去掉选区里的批注标记",
-      editorCallback: (editor) => {
+      editorCheckCallback: (checking, editor) => {
         const sel = editor.getSelection() || "";
-        if (!sel.trim()) return;
+        if (!sel.trim()) return false;
+        if (checking) return true;
         replaceKeepSelection(editor, stripMarks(sel));
+        return true;
       },
     });
 
@@ -480,7 +485,7 @@ module.exports = class AnnoMarks extends Plugin {
       id: "insert-legend",
       name: "插入 · 符号图例",
       editorCallback: (editor) => {
-        const text = LEGEND.map((r) => r[0] + "　" + r[1] + "　" + r[2]).join("\n");
+        const text = LEGEND.map((r) => r[0] + "　" + r[1]).join("\n");
         replaceKeepSelection(editor, text + "\n");
       },
     });
@@ -533,8 +538,6 @@ class AnnoMarksSettingTab extends PluginSettingTab {
     const { containerEl } = this;
     const s = this.plugin.settings;
     containerEl.empty();
-    containerEl.createEl("h2", { text: "批注标记" });
-
     new Setting(containerEl)
       .setName("符号大小")
       .setDesc("只影响 ? △ ! × ✓ 这几个前置符号，正文大小不变（0.8 – 1.5 倍）")
