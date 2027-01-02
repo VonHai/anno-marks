@@ -70,6 +70,11 @@ function hotkeyOf(id) {
 /* 线型互斥组：单横线 / 双横线 / 波浪线 同时只保留一种 */
 const LINE_IDS = new Set(["u", "d", "w"]);
 
+/* 单行的 Markdown 结构前缀：列表、任务框、引用、标题。
+   包裹行内标记时必须留在前缀之后，否则整行会失去列表/引用结构。 */
+const STRUCT_PREFIX_RE =
+  /^(\s*(?:#{1,6}[ \t]+|>{1,}[ \t]?|(?:[-*+]|\d+[.)])[ \t]+(?:\[[ xX]\][ \t]+)?))?([\s\S]*?)( {2,}|\\)?$/;
+
 const EXTRA_WRAPPERS = [
   { id: "strong", prefix: "<strong>", suffix: "</strong>" },
   { id: "hl-red", prefix: '<span class="mk-hl-red">', suffix: "</span>" },
@@ -227,12 +232,24 @@ function transform(text, def) {
     if (LINE_IDS.has(def.id)) {
       const { ids, inner } = peelWrappers(body);
       const outerLine = ids.find((id) => LINE_IDS.has(id));
-      let content = flattenStack(inner);
-      if (outerLine !== def.id) content = def.prefix + content + def.suffix;
-      for (let i = ids.length - 1; i >= 0; i--) {
-        if (!LINE_IDS.has(ids[i])) content = wrapById(ids[i], content);
-      }
-      return content;
+      const keepIds = ids.filter((id) => !LINE_IDS.has(id));
+      const addLine = outerLine !== def.id;
+      /* 单回车分行（无空行）也要逐行包裹：一个 HTML 标签跨多行时，
+         渲染器会把换行折叠成空格，几个步骤就糊成一段。 */
+      const lines = inner.split("\n").map((rawLine) => {
+        if (!rawLine.trim()) return rawLine;
+        const m = rawLine.match(STRUCT_PREFIX_RE);
+        const lead = m && m[1] ? m[1] : "";
+        const text0 = m ? m[2] : rawLine;
+        const hardBreak = m && m[3] ? m[3] : "";
+        let content = flattenStack(text0);
+        if (addLine) content = def.prefix + content + def.suffix;
+        for (let i = keepIds.length - 1; i >= 0; i--) {
+          content = wrapById(keepIds[i], content);
+        }
+        return lead + content + hardBreak;
+      });
+      return lines.join("\n");
     }
 
     if (

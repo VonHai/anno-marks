@@ -1,7 +1,7 @@
 {
   "id": "anno-marks",
   "name": "Annotation Marks",
-  "version": "2.1.9",
+  "version": "2.1.10",
   "minAppVersion": "1.7.0",
   "description": "Ten inline reading marks for close annotation (批注法): underline, double underline, wavy line, box, circle, triangle, question, exclamation, cross and check, plus case blocks and margin notes. 适配毛泽东批注法等中文精读习惯.",
   "author": "von haiyang",

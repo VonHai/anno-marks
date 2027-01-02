@@ -95,6 +95,7 @@ The build refuses to run if the source imports Node built-ins (`fs`, `path`, `ch
 
 ## Version
 
+- 2.1.10: line marks (underline / double / wavy) wrap each physical line separately when a selection uses single line breaks without blank lines; list, quote and heading markers stay outside the mark, and hard-break trailing spaces are preserved
 - 2.1.9: bilingual description (批注法 keywords) and author name for directory search; no code change
 - 2.1.8: the build step is a no-op when `main.js` already matches the source, so it also runs in a read-only checkout; no behaviour change
 - 2.1.7: added `package-lock.json` so the build can be reproduced from a locked dependency set; no behaviour change
@@ -128,7 +129,7 @@ The build refuses to run if the source imports Node built-ins (`fs`, `path`, `ch
 
 ### 用法
 
-选中文字执行命令，再执行一次取消该层；三种线型互斥；跨段选区按空行切段逐段包裹；符号层里再用加粗、红色高亮会自动转 HTML，实时预览不露符号；批语写成 `==原文==%%批语%%`，装了 FleurAnnotation 就借它的批注框，没装则弹内置输入框。
+选中文字执行命令，再执行一次取消该层；三种线型互斥；跨空行的选区按段包裹，只有单回车的多行内容（如逐行步骤）逐行包裹，列表、引用和标题符号留在标记外；符号层里再用加粗、红色高亮会自动转 HTML，实时预览不露符号；批语写成 `==原文==%%批语%%`，装了 FleurAnnotation 就借它的批注框，没装则弹内置输入框。
 
 ### 设置
 
