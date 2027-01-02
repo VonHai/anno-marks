@@ -133,3 +133,11 @@ The build refuses to run if the source imports Node built-ins (`fs`, `path`, `ch
 ### 设置
 
 符号大小、符号带覆盖下划线、圆圈与方框边框粗细（默认都 3px，同粗同色）、叉的颜色、勾是否跟随正文色、案例块安静样式、黄高亮压浅。
+
+---
+
+## 作者
+
+海阳（GitHub [@VonHai](https://github.com/VonHai)）
+
+研究方向：AI4S 生物合成。15 年软件研发经验，曾服务过韶音、安克、阿里上汽等企业。沈阳化工大学本科，信息与计算科学；行动教育 EMBA 在读，混沌学园、得到会员。微信：451855390。
